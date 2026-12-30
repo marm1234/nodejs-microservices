@@ -1,16 +1,56 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-@Entity('users')
+@Entity({
+  name: 'user',
+})
 export class UserEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn('uuid', {
+    comment: 'Идентификатор пользователя',
+    name: 'user_id',
+  })
+  readonly userId: string;
 
-  @Column({ unique: true })
+  @Column('varchar', {
+    comment: 'Номер телефона пользователя',
+    nullable: false,
+    length: 20,
+  })
+  phone: string;
+
+  @Column('varchar', {
+    comment: 'Логин пользователя',
+    nullable: false,
+    length: 20,
+  })
+  login: string;
+
+  @Column('varchar', {
+    comment: 'Имя',
+  })
+  firstName: string;
+
+  @Column('varchar', {
+    comment: 'Фамилия',
+  })
+  lastName: string;
+
+  @Column('varchar', {
+    comment: 'Отчество',
+  })
+  middleName: string;
+
+  @Column('varchar', {
+    comment: 'E-mail пользователя',
+  })
   email: string;
 
-  @Column()
-  name: string;
+  @Column('varchar', {
+    comment: 'Хеш пароля',
+  })
+  passwordHash: string;
 
-  @Column()
-  password: string;
+  @Column('varchar', {
+    comment: 'Соль пароля',
+  })
+  passwordSalt: string;
 }
