@@ -1,0 +1,66 @@
+services:
+  account-db:
+    image: postgres:15-alpine
+    container_name: microservices-account-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: account-db
+    ports:
+      - "5132:5432"
+    volumes:
+      - account_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d account-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  account:
+    build: ./account
+    container_name: microservices-account
+    restart: unless-stopped
+    depends_on:
+      account-db:
+        condition: service_healthy
+    environment:
+      SERVICE_NAME: account
+      NODE_ENV: docker
+      HTTP_PORT: "9000"
+      HTTP_HOST: localhost
+      HTTP_PREFIX: /api/account
+      HTTP_VERSION: "1"
+      DB_TYPE: postgres
+      DB_HOST: account-db
+      DB_PORT: "5432"
+      DB_DATABASE: account-db
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      DB_LOGGING: "false"
+      DB_MIGRATIONS_RUN: "true"
+      DB_MIGRATIONS_TABLE_NAME: database_migrations
+    ports:
+      - "9000:9000"
+
+  auth:
+    build: ./auth
+    container_name: microservices-auth
+    restart: unless-stopped
+    depends_on:
+      - account
+    environment:
+      SERVICE_NAME: auth
+      NODE_ENV: docker
+      HTTP_PORT: "9001"
+      HTTP_HOST: localhost
+      HTTP_PREFIX: /api/auth
+      HTTP_VERSION: "1"
+      JWT_SECRET: super-secret-jwt-key-change-me
+      JWT_EXPIRES_IN: 1h
+      ACCOUNT_URL: http://account:9000/api/account
+    ports:
+      - "9001:9001"
+
+volumes:
+  account_pg_data:
